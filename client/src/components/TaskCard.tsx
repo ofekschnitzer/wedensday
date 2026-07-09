@@ -5,6 +5,13 @@ import type { Status, Task } from "../types";
 const LONG_PRESS_MS = 350;
 const MOVE_CANCEL_THRESHOLD = 10;
 
+function todayString(): string {
+  const d = new Date();
+  const mm = String(d.getMonth() + 1).padStart(2, "0");
+  const dd = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${mm}-${dd}`;
+}
+
 interface Props {
   task: Task;
   onDelete: (id: number) => void;
@@ -17,6 +24,7 @@ export default function TaskCard({ task, onDelete, onEdit, onStatusChange, onTou
   const { t } = useLanguage();
   const cardRef = useRef<HTMLDivElement>(null);
   const [dragPos, setDragPos] = useState<{ x: number; y: number } | null>(null);
+  const isOverdue = Boolean(task.due_date && task.due_date < todayString());
 
   const taskIdRef = useRef(task.id);
   taskIdRef.current = task.id;
@@ -102,7 +110,7 @@ export default function TaskCard({ task, onDelete, onEdit, onStatusChange, onTou
     <>
       <div
         ref={cardRef}
-        className={`task-card${dragPos ? " task-card--dragging" : ""}`}
+        className={`task-card${isOverdue ? " task-card--overdue" : ""}${dragPos ? " task-card--dragging" : ""}`}
         draggable
         onDragStart={(e) => {
           e.dataTransfer.setData("text/plain", String(task.id));
@@ -118,6 +126,11 @@ export default function TaskCard({ task, onDelete, onEdit, onStatusChange, onTou
         </div>
         <h3 className="task-name">{task.name}</h3>
         <p className="task-assignee">{task.assignee}</p>
+        {task.due_date && (
+          <p className="task-due-date">
+            {t("dueDateLabel")} {task.due_date}
+          </p>
+        )}
       </div>
       {dragPos && (
         <div className="task-drag-ghost" style={{ left: dragPos.x, top: dragPos.y }}>

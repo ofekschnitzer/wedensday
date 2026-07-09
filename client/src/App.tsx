@@ -5,6 +5,7 @@ import BoardColumn from "./components/BoardColumn";
 import BoardTitle from "./components/BoardTitle";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import TaskFormModal from "./components/TaskFormModal";
+import type { TaskFormValues } from "./components/TaskFormModal";
 import { useLanguage } from "./LanguageContext";
 import type { TranslationKey } from "./i18n";
 import type { Status, Task } from "./types";
@@ -31,12 +32,12 @@ export default function App() {
       .finally(() => setLoading(false));
   }, []);
 
-  async function handleCreate(values: { name: string; assignee: string; priority: Task["priority"] }) {
+  async function handleCreate(values: TaskFormValues) {
     const task = await createTask({ ...values, status: "todo" });
     setTasks((prev) => [task, ...prev]);
   }
 
-  async function handleEditSubmit(values: { name: string; assignee: string; priority: Task["priority"] }) {
+  async function handleEditSubmit(values: TaskFormValues) {
     if (!editingTask) return;
     const updated = await updateTask(editingTask.id, values);
     setTasks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));

@@ -7,6 +7,7 @@ export interface Task {
   priority: Priority;
   status: Status;
   assignee: string;
+  due_date: string | null;
   created_at: string;
 }
 
@@ -15,4 +16,5 @@ export interface NewTask {
   priority: Priority;
   status: Status;
   assignee: string;
+  due_date: string | null;
 }

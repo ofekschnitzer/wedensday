@@ -4,6 +4,7 @@ create table tasks (
   priority text not null check (priority in ('low', 'medium', 'high')),
   status text not null check (status in ('todo', 'in_progress', 'done')),
   assignee text not null,
+  due_date date,
   created_at timestamptz not null default now()
 );
 

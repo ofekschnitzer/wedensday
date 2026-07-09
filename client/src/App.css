@@ -195,6 +195,35 @@
   margin: 0;
 }
 
+.task-due-date {
+  font-size: 0.8rem;
+  color: #888;
+  margin: 6px 0 0;
+}
+
+.task-card--overdue {
+  background: #ef4444;
+}
+
+.task-card--overdue .task-name,
+.task-card--overdue .task-assignee,
+.task-card--overdue .task-due-date {
+  color: white;
+}
+
+.task-card--overdue .priority-badge {
+  background: rgba(255, 255, 255, 0.25);
+  color: white;
+}
+
+.task-card--overdue .task-delete {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.task-card--overdue .task-delete:hover {
+  color: white;
+}
+
 .modal-overlay {
   position: fixed;
   inset: 0;

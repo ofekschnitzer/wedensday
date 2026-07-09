@@ -25,6 +25,7 @@ const en = {
   "modal.taskName": "Task name",
   "modal.responsiblePerson": "Responsible person",
   "modal.priority": "Priority",
+  "modal.dueDate": "Due date",
   "modal.cancel": "Cancel",
   "modal.addTask": "Add Task",
   "modal.saveChanges": "Save Changes",
@@ -33,6 +34,7 @@ const en = {
   "modal.validationError": "Name and responsible person are required",
   "modal.genericError": "Failed to save task",
   chooseLanguage: "Choose language",
+  dueDateLabel: "Due:",
 };
 
 const he: typeof en = {
@@ -54,6 +56,7 @@ const he: typeof en = {
   "modal.taskName": "שם המשימה",
   "modal.responsiblePerson": "אחראי",
   "modal.priority": "עדיפות",
+  "modal.dueDate": "תאריך ביצוע",
   "modal.cancel": "ביטול",
   "modal.addTask": "הוסף משימה",
   "modal.saveChanges": "שמור שינויים",
@@ -62,6 +65,7 @@ const he: typeof en = {
   "modal.validationError": "שם ואחראי הם שדות חובה",
   "modal.genericError": "שמירת המשימה נכשלה",
   chooseLanguage: "בחר שפה",
+  dueDateLabel: "לביצוע עד:",
 };
 
 const ar: typeof en = {
@@ -83,6 +87,7 @@ const ar: typeof en = {
   "modal.taskName": "اسم المهمة",
   "modal.responsiblePerson": "المسؤول",
   "modal.priority": "الأولوية",
+  "modal.dueDate": "تاريخ الاستحقاق",
   "modal.cancel": "إلغاء",
   "modal.addTask": "إضافة مهمة",
   "modal.saveChanges": "حفظ التغييرات",
@@ -91,6 +96,7 @@ const ar: typeof en = {
   "modal.validationError": "الاسم والمسؤول مطلوبان",
   "modal.genericError": "فشل حفظ المهمة",
   chooseLanguage: "اختر اللغة",
+  dueDateLabel: "تاريخ الاستحقاق:",
 };
 
 export type TranslationKey = keyof typeof en;

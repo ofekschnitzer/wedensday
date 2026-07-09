@@ -6,6 +6,7 @@ export interface TaskFormValues {
   name: string;
   assignee: string;
   priority: Priority;
+  due_date: string | null;
 }
 
 interface Props {
@@ -20,6 +21,7 @@ export default function TaskFormModal({ task, onClose, onSubmit }: Props) {
   const [name, setName] = useState(task?.name ?? "");
   const [assignee, setAssignee] = useState(task?.assignee ?? "");
   const [priority, setPriority] = useState<Priority>(task?.priority ?? "medium");
+  const [dueDate, setDueDate] = useState(task?.due_date ?? "");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
@@ -32,7 +34,7 @@ export default function TaskFormModal({ task, onClose, onSubmit }: Props) {
     setSubmitting(true);
     setError(null);
     try {
-      await onSubmit({ name: name.trim(), assignee: assignee.trim(), priority });
+      await onSubmit({ name: name.trim(), assignee: assignee.trim(), priority, due_date: dueDate || null });
       onClose();
     } catch (err) {
       setError(err instanceof Error ? err.message : t("modal.genericError"));
@@ -61,6 +63,10 @@ export default function TaskFormModal({ task, onClose, onSubmit }: Props) {
               <option value="medium">{t("priority.medium")}</option>
               <option value="high">{t("priority.high")}</option>
             </select>
+          </label>
+          <label>
+            {t("modal.dueDate")}
+            <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
           </label>
           {error && <p className="form-error">{error}</p>}
           <div className="modal-actions">
