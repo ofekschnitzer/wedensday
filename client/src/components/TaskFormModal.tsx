@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "../LanguageContext";
 import type { Priority, Task } from "../types";
 
 export interface TaskFormValues {
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export default function TaskFormModal({ task, onClose, onSubmit }: Props) {
+  const { t } = useLanguage();
   const isEdit = Boolean(task);
   const [name, setName] = useState(task?.name ?? "");
   const [assignee, setAssignee] = useState(task?.assignee ?? "");
@@ -24,7 +26,7 @@ export default function TaskFormModal({ task, onClose, onSubmit }: Props) {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim() || !assignee.trim()) {
-      setError("Name and responsible person are required");
+      setError(t("modal.validationError"));
       return;
     }
     setSubmitting(true);
@@ -33,7 +35,7 @@ export default function TaskFormModal({ task, onClose, onSubmit }: Props) {
       await onSubmit({ name: name.trim(), assignee: assignee.trim(), priority });
       onClose();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to save task");
+      setError(err instanceof Error ? err.message : t("modal.genericError"));
     } finally {
       setSubmitting(false);
     }
@@ -42,31 +44,37 @@ export default function TaskFormModal({ task, onClose, onSubmit }: Props) {
   return (
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal" onClick={(e) => e.stopPropagation()}>
-        <h2>{isEdit ? "Edit Task" : "New Task"}</h2>
+        <h2>{isEdit ? t("modal.editTitle") : t("modal.newTitle")}</h2>
         <form onSubmit={handleSubmit}>
           <label>
-            Task name
+            {t("modal.taskName")}
             <input value={name} onChange={(e) => setName(e.target.value)} autoFocus />
           </label>
           <label>
-            Responsible person
+            {t("modal.responsiblePerson")}
             <input value={assignee} onChange={(e) => setAssignee(e.target.value)} />
           </label>
           <label>
-            Priority
+            {t("modal.priority")}
             <select value={priority} onChange={(e) => setPriority(e.target.value as Priority)}>
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
+              <option value="low">{t("priority.low")}</option>
+              <option value="medium">{t("priority.medium")}</option>
+              <option value="high">{t("priority.high")}</option>
             </select>
           </label>
           {error && <p className="form-error">{error}</p>}
           <div className="modal-actions">
             <button type="button" onClick={onClose} disabled={submitting}>
-              Cancel
+              {t("modal.cancel")}
             </button>
             <button type="submit" disabled={submitting}>
-              {submitting ? (isEdit ? "Saving…" : "Adding…") : isEdit ? "Save Changes" : "Add Task"}
+              {submitting
+                ? isEdit
+                  ? t("modal.saving")
+                  : t("modal.adding")
+                : isEdit
+                  ? t("modal.saveChanges")
+                  : t("modal.addTask")}
             </button>
           </div>
         </form>

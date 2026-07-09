@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "../LanguageContext";
 import type { Status, Task } from "../types";
 import TaskCard from "./TaskCard";
 
@@ -24,26 +25,41 @@ interface Props {
   onDrop: (taskId: number) => void;
   onDelete: (id: number) => void;
   onEdit: (task: Task) => void;
+  onStatusChange: (id: number, status: Status) => void;
+  isTouchDragOver: boolean;
+  onTouchDragHover: (status: Status | null) => void;
 }
 
-export default function BoardColumn({ status, label, tasks, onDrop, onDelete, onEdit }: Props) {
+export default function BoardColumn({
+  status,
+  label,
+  tasks,
+  onDrop,
+  onDelete,
+  onEdit,
+  onStatusChange,
+  isTouchDragOver,
+  onTouchDragHover,
+}: Props) {
+  const { t } = useLanguage();
   const [sortBy, setSortBy] = useState<SortKey>("none");
-  const [dragOver, setDragOver] = useState(false);
+  const [mouseDragOver, setMouseDragOver] = useState(false);
 
   const columnTasks = tasks.filter((t) => t.status === status);
   const sortedTasks = sortTasks(columnTasks, sortBy);
 
   return (
     <div
-      className={`board-column${dragOver ? " drag-over" : ""}`}
+      className={`board-column${mouseDragOver || isTouchDragOver ? " drag-over" : ""}`}
+      data-column-status={status}
       onDragOver={(e) => {
         e.preventDefault();
-        setDragOver(true);
+        setMouseDragOver(true);
       }}
-      onDragLeave={() => setDragOver(false)}
+      onDragLeave={() => setMouseDragOver(false)}
       onDrop={(e) => {
         e.preventDefault();
-        setDragOver(false);
+        setMouseDragOver(false);
         onDrop(Number(e.dataTransfer.getData("text/plain")));
       }}
     >
@@ -55,16 +71,23 @@ export default function BoardColumn({ status, label, tasks, onDrop, onDelete, on
           className="sort-select"
           value={sortBy}
           onChange={(e) => setSortBy(e.target.value as SortKey)}
-          aria-label={`Sort ${label} tasks`}
+          aria-label={`${t("sortAriaPrefix")} ${label}`}
         >
-          <option value="none">Sort: Default</option>
-          <option value="priority">Sort: Priority</option>
-          <option value="assignee">Sort: Assignee</option>
+          <option value="none">{t("sort.default")}</option>
+          <option value="priority">{t("sort.priority")}</option>
+          <option value="assignee">{t("sort.assignee")}</option>
         </select>
       </div>
       <div className="column-tasks">
         {sortedTasks.map((task) => (
-          <TaskCard key={task.id} task={task} onDelete={onDelete} onEdit={onEdit} />
+          <TaskCard
+            key={task.id}
+            task={task}
+            onDelete={onDelete}
+            onEdit={onEdit}
+            onStatusChange={onStatusChange}
+            onTouchDragHover={onTouchDragHover}
+          />
         ))}
       </div>
     </div>

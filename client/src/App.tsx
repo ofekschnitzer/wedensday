@@ -3,21 +3,26 @@ import "./App.css";
 import { createTask, deleteTask, fetchTasks, updateTask } from "./api";
 import BoardColumn from "./components/BoardColumn";
 import BoardTitle from "./components/BoardTitle";
+import LanguageSwitcher from "./components/LanguageSwitcher";
 import TaskFormModal from "./components/TaskFormModal";
+import { useLanguage } from "./LanguageContext";
+import type { TranslationKey } from "./i18n";
 import type { Status, Task } from "./types";
 
-const COLUMNS: { value: Status; label: string }[] = [
-  { value: "todo", label: "To Do" },
-  { value: "in_progress", label: "In Progress" },
-  { value: "done", label: "Done" },
+const COLUMNS: { value: Status; labelKey: TranslationKey }[] = [
+  { value: "todo", labelKey: "column.todo" },
+  { value: "in_progress", labelKey: "column.in_progress" },
+  { value: "done", labelKey: "column.done" },
 ];
 
 export default function App() {
+  const { t } = useLanguage();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showModal, setShowModal] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [touchHoverStatus, setTouchHoverStatus] = useState<Status | null>(null);
 
   useEffect(() => {
     fetchTasks()
@@ -56,11 +61,11 @@ export default function App() {
       <header className="app-header">
         <BoardTitle />
         <button className="add-task-button" onClick={() => setShowModal(true)}>
-          + New Task
+          {t("newTaskButton")}
         </button>
       </header>
 
-      {loading && <p className="status-message">Loading tasks…</p>}
+      {loading && <p className="status-message">{t("loading")}</p>}
       {error && <p className="status-message error">{error}</p>}
 
       {!loading && !error && (
@@ -69,11 +74,14 @@ export default function App() {
             <BoardColumn
               key={col.value}
               status={col.value}
-              label={col.label}
+              label={t(col.labelKey)}
               tasks={tasks}
               onDrop={(id) => handleStatusChange(id, col.value)}
               onDelete={handleDelete}
               onEdit={setEditingTask}
+              onStatusChange={handleStatusChange}
+              isTouchDragOver={touchHoverStatus === col.value}
+              onTouchDragHover={setTouchHoverStatus}
             />
           ))}
         </div>
@@ -83,6 +91,8 @@ export default function App() {
       {editingTask && (
         <TaskFormModal task={editingTask} onClose={() => setEditingTask(null)} onSubmit={handleEditSubmit} />
       )}
+
+      <LanguageSwitcher />
     </div>
   );
 }
